@@ -20,6 +20,8 @@ import tn.esprit.autoloc.web.dto.*;
 @Transactional
 class AffectationServiceTest {
 
+    private static final Long ID_INEXISTANT = 99999L;
+
     @Autowired private IVehiculeService vehiculeService;
     @Autowired private IEmployeService employeService;
     @Autowired private IAgenceService agenceService;
@@ -58,10 +60,11 @@ class AffectationServiceTest {
                 .nom("Agence Sud")
                 .ville("Sousse")
                 .build());
+        Long agenceId = agence.getId();
 
         // Véhicule inexistant
         assertThrows(ResourceNotFoundException.class, () ->
-                vehiculeService.affecterVehiculeAAgence(99999L, agence.getId()));
+                vehiculeService.affecterVehiculeAAgence(ID_INEXISTANT, agenceId));
 
         // Agence inexistante
         VehiculeDTO vehicule = vehiculeService.creer(VehiculeDTO.builder()
@@ -71,9 +74,10 @@ class AffectationServiceTest {
                 .categorie(CategorieVehicule.values()[0])
                 .tarifJournalier(new BigDecimal("90.00"))
                 .build());
+        Long vehiculeId = vehicule.getId();
 
         assertThrows(ResourceNotFoundException.class, () ->
-                vehiculeService.affecterVehiculeAAgence(vehicule.getId(), 99999L));
+                vehiculeService.affecterVehiculeAAgence(vehiculeId, ID_INEXISTANT));
     }
 
     // ── 3. Transfert d'un véhicule d'une agence vers une autre ──────────────
@@ -146,9 +150,12 @@ class AffectationServiceTest {
                 "La clé étrangère agence_id doit être NULL après désaffectation de l'employé");
 
         // 4. Inexistant
+        Long agence1Id = agence1.getId();
+        Long employeId = employe.getId();
+
         assertThrows(ResourceNotFoundException.class, () ->
-                employeService.affecterEmployeAAgence(99999L, agence1.getId()));
+                employeService.affecterEmployeAAgence(ID_INEXISTANT, agence1Id));
         assertThrows(ResourceNotFoundException.class, () ->
-                employeService.affecterEmployeAAgence(employe.getId(), 99999L));
+                employeService.affecterEmployeAAgence(employeId, ID_INEXISTANT));
     }
 }

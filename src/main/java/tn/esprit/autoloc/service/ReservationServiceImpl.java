@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,9 @@ import tn.esprit.autoloc.web.mapper.ReservationMapper;
 @RequiredArgsConstructor
 @Transactional
 public class ReservationServiceImpl implements IReservationService {
+
+    private static final ZoneId FUSEAU_HORAIRE = ZoneId.of("Africa/Tunis");
+    private static final String RESERVATION_INTROUVABLE = "Réservation introuvable, id=";
 
     private final IReservationRepository reservationRepository;
     private final IClientRepository clientRepository;
@@ -54,7 +58,7 @@ public class ReservationServiceImpl implements IReservationService {
     @Transactional(readOnly = true)
     public ReservationResponseDTO findById(Long id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Réservation introuvable, id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException(RESERVATION_INTROUVABLE + id));
         return reservationMapper.toDto(reservation);
     }
 
@@ -69,7 +73,7 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public void deleteById(Long id) {
         if (!reservationRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Réservation introuvable, id=" + id);
+            throw new ResourceNotFoundException(RESERVATION_INTROUVABLE + id);
         }
         reservationRepository.deleteById(id);
     }
@@ -78,7 +82,7 @@ public class ReservationServiceImpl implements IReservationService {
     public Reservation creerReservation(Client client) {
         Reservation reservation = new Reservation();
         reservation.setClient(client);
-        reservation.setDateDebut(LocalDate.now());
+        reservation.setDateDebut(LocalDate.now(FUSEAU_HORAIRE));
         reservation.setStatut(StatutReservation.CONFIRMEE);
 
         reservationSubject.notifierConfirmation(reservation);

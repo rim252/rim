@@ -17,6 +17,9 @@ import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 @Transactional
 public class VehiculeServiceImpl implements IVehiculeService {
 
+    private static final String VEHICULE_INTROUVABLE = "Véhicule introuvable, id=";
+    private static final String AGENCE_INTROUVABLE = "Agence introuvable, id=";
+
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final VehiculeMapper vehiculeMapper;
@@ -26,7 +29,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Vehicule vehicule = vehiculeMapper.toEntity(dto);
         if (dto.getAgenceId() != null) {
             Agence agence = agenceRepository.findById(dto.getAgenceId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + dto.getAgenceId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + dto.getAgenceId()));
             vehicule.setAgence(agence);
         }
         Vehicule saved = vehiculeRepository.save(vehicule);
@@ -37,7 +40,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public VehiculeDTO findById(Long id) {
         Vehicule vehicule = vehiculeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable, id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_INTROUVABLE + id));
         return vehiculeMapper.toDto(vehicule);
     }
 
@@ -52,7 +55,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public VehiculeDTO update(Long id, VehiculeDTO dto) {
         Vehicule existant = vehiculeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable, id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_INTROUVABLE + id));
         existant.setImmatriculation(dto.getImmatriculation());
         existant.setMarque(dto.getMarque());
         existant.setModele(dto.getModele());
@@ -62,7 +65,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
         if (dto.getAgenceId() != null) {
             Agence agence = agenceRepository.findById(dto.getAgenceId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + dto.getAgenceId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + dto.getAgenceId()));
             existant.setAgence(agence);
         } else {
             existant.setAgence(null);
@@ -73,7 +76,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public void deleteById(Long id) {
         if (!vehiculeRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Véhicule introuvable, id=" + id);
+            throw new ResourceNotFoundException(VEHICULE_INTROUVABLE + id);
         }
         vehiculeRepository.deleteById(id);
     }
@@ -81,9 +84,9 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public void affecterVehiculeAAgence(Long vehiculeId, Long agenceId) {
         Vehicule vehicule = vehiculeRepository.findById(vehiculeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable, id=" + vehiculeId));
+                .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_INTROUVABLE + vehiculeId));
         Agence agence = agenceRepository.findById(agenceId)
-                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + agenceId));
+                .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + agenceId));
         vehicule.setAgence(agence);
         vehiculeRepository.save(vehicule);
     }
@@ -91,7 +94,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public void desaffecterVehiculeDeAgence(Long vehiculeId) {
         Vehicule vehicule = vehiculeRepository.findById(vehiculeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable, id=" + vehiculeId));
+                .orElseThrow(() -> new ResourceNotFoundException(VEHICULE_INTROUVABLE + vehiculeId));
         vehicule.setAgence(null);
         vehiculeRepository.save(vehicule);
     }

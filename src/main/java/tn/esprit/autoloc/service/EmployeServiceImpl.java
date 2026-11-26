@@ -17,6 +17,9 @@ import tn.esprit.autoloc.web.mapper.EmployeMapper;
 @Transactional
 public class EmployeServiceImpl implements IEmployeService {
 
+    private static final String EMPLOYE_INTROUVABLE = "Employé introuvable, id=";
+    private static final String AGENCE_INTROUVABLE = "Agence introuvable, id=";
+
     private final IEmployeRepository employeRepository;
     private final IAgenceRepository agenceRepository;
     private final EmployeMapper employeMapper;
@@ -26,7 +29,7 @@ public class EmployeServiceImpl implements IEmployeService {
         Employe employe = employeMapper.toEntity(dto);
         if (dto.getAgenceId() != null) {
             Agence agence = agenceRepository.findById(dto.getAgenceId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + dto.getAgenceId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + dto.getAgenceId()));
             employe.setAgence(agence);
         }
         Employe saved = employeRepository.save(employe);
@@ -37,7 +40,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Transactional(readOnly = true)
     public EmployeDTO findById(Long id) {
         Employe employe = employeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable, id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_INTROUVABLE + id));
         return employeMapper.toDto(employe);
     }
 
@@ -52,14 +55,14 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public EmployeDTO update(Long id, EmployeDTO dto) {
         Employe existant = employeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable, id=" + id));
+                .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_INTROUVABLE + id));
         existant.setNom(dto.getNom());
         existant.setPrenom(dto.getPrenom());
         existant.setRole(dto.getRole());
 
         if (dto.getAgenceId() != null) {
             Agence agence = agenceRepository.findById(dto.getAgenceId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + dto.getAgenceId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + dto.getAgenceId()));
             existant.setAgence(agence);
         } else {
             existant.setAgence(null);
@@ -70,7 +73,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public void deleteById(Long id) {
         if (!employeRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Employé introuvable, id=" + id);
+            throw new ResourceNotFoundException(EMPLOYE_INTROUVABLE + id);
         }
         employeRepository.deleteById(id);
     }
@@ -78,9 +81,9 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public void affecterEmployeAAgence(Long employeId, Long agenceId) {
         Employe employe = employeRepository.findById(employeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable, id=" + employeId));
+                .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_INTROUVABLE + employeId));
         Agence agence = agenceRepository.findById(agenceId)
-                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, id=" + agenceId));
+                .orElseThrow(() -> new ResourceNotFoundException(AGENCE_INTROUVABLE + agenceId));
         employe.setAgence(agence);
         employeRepository.save(employe);
     }
@@ -88,7 +91,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public void desaffecterEmployeDeAgence(Long employeId) {
         Employe employe = employeRepository.findById(employeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Employé introuvable, id=" + employeId));
+                .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_INTROUVABLE + employeId));
         employe.setAgence(null);
         employeRepository.save(employe);
     }

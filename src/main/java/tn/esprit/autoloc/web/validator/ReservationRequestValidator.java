@@ -6,9 +6,12 @@ import org.springframework.validation.Validator;
 import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Component
 public class ReservationRequestValidator implements Validator {
+
+    private static final ZoneId FUSEAU_HORAIRE = ZoneId.of("Africa/Tunis");
 
     @Override
     public boolean supports(Class<?> classe) {
@@ -23,7 +26,7 @@ public class ReservationRequestValidator implements Validator {
             return; // Les champs obligatoires sont traités par Bean Validation.
         }
 
-        if (dto.getDateDebut().isBefore(LocalDate.now())) {
+        if (dto.getDateDebut().isBefore(LocalDate.now(FUSEAU_HORAIRE))) {
             errors.rejectValue("dateDebut",
                     "reservation.dateDebut.passee",
                     "La date de début doit être aujourd'hui ou dans le futur");

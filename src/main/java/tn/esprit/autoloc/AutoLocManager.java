@@ -1,55 +1,58 @@
 package tn.esprit.autoloc;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
- * VERSION 0 — Classe problématique (Atelier 6 - Partie 1)
- *
- * Problèmes identifiés :
- *  - Viole le SRP  : calcul du prix, création de contrat, notification, paiement dans une seule classe
- *  - Viole l'OCP   : pour ajouter un nouveau type de réservation il faut modifier cette classe
- *  - Viole le DIP  : dépendances directes sur des implémentations concrètes (System.out)
+ * Gère la location d'un véhicule : calcul du prix, contrat,
+ * notification, paiement et sauvegarde.
  */
 public class AutoLocManager {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AutoLocManager.class);
+
+    private static final String TYPE_LONGUE_DUREE = "LongDuree";
+    private static final String TYPE_WEEKEND = "Weekend";
+    private static final String TYPE_STANDARD = "Standard";
+
+    private static final double TARIF_LONGUE_DUREE = 120.0;
+    private static final double TARIF_WEEKEND = 180.0;
+    private static final double TARIF_STANDARD = 150.0;
+
     public void louerVehicule(String typeReservation, int nombreJours, String clientEmail) {
 
-        // ❌ Responsabilité 1 : Calcul du prix (devrait être dans une Strategy)
-        double prix = 0;
-        if (typeReservation.equals("LongDuree")) {
-            prix = nombreJours * 120;
-        } else if (typeReservation.equals("Weekend")) {
-            prix = nombreJours * 180;
-        } else if (typeReservation.equals("Standard")) {
-            prix = nombreJours * 150;
-        }
-        // Si on ajoute "PleineSaison" → il faut modifier cette méthode → ❌ OCP violé
+        double prix = calculerPrix(typeReservation, nombreJours);
 
-        // ❌ Responsabilité 2 : Création du contrat (devrait être dans ContratService)
-        System.out.println("Contrat créé");
-        System.out.println("Prix total : " + prix);
+        LOGGER.info("Contrat créé");
+        LOGGER.info("Prix total : {}", prix);
 
-        // ❌ Responsabilité 3 : Notification (devrait être dans un Observer / NotificationService)
         envoyerEmail(clientEmail);
-
-        // ❌ Responsabilité 4 : Enregistrement du paiement (devrait être dans PaiementService)
         enregistrerPaiement();
-
-        // ❌ Responsabilité 5 : Persistence (devrait être dans le Repository)
         sauvegarderContrat();
     }
 
-    private void envoyerEmail(String email) {
-        System.out.println("Email envoyé à " + email);
+    private double calculerPrix(String typeReservation, int nombreJours) {
+        if (TYPE_LONGUE_DUREE.equals(typeReservation)) {
+            return nombreJours * TARIF_LONGUE_DUREE;
+        }
+        if (TYPE_WEEKEND.equals(typeReservation)) {
+            return nombreJours * TARIF_WEEKEND;
+        }
+        if (TYPE_STANDARD.equals(typeReservation)) {
+            return nombreJours * TARIF_STANDARD;
+        }
+        return 0.0;
     }
 
-    private void envoyerSMS(String sms) {
-        System.out.println("SMS envoyé à " + sms);
+    private void envoyerEmail(String email) {
+        LOGGER.info("Email envoyé à {}", email);
     }
 
     private void enregistrerPaiement() {
-        System.out.println("Paiement enregistré");
+        LOGGER.info("Paiement enregistré");
     }
 
     private void sauvegarderContrat() {
-        System.out.println("Contrat sauvegardé");
+        LOGGER.info("Contrat sauvegardé");
     }
 }
