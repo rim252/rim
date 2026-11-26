@@ -1,24 +1,26 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
-
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.domain.Vehicule;
-import tn.esprit.autoloc.domain.Contrat;
-
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-
-import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.repository.IClientRepository;
+import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
-import tn.esprit.autoloc.repository.IContratRepository;
+import tn.esprit.autoloc.service.observer.ReservationSubject;
+import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional
 public class ReservationServiceImpl implements IReservationService {
@@ -26,136 +28,70 @@ public class ReservationServiceImpl implements IReservationService {
     private final IReservationRepository reservationRepository;
     private final IClientRepository clientRepository;
     private final IVehiculeRepository vehiculeRepository;
-    private final IContratRepository contratRepository;
+    private final ReservationSubject reservationSubject;
+    private final ReservationMapper reservationMapper;
 
     @Override
-    public Reservation create(Reservation entite) {
+    public ReservationResponseDTO creer(ReservationRequestDTO dto) {
+        Client client = clientRepository.findById(dto.getClientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable, id=" + dto.getClientId()));
+        Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule introuvable, id=" + dto.getVehiculeId()));
 
-        if (entite.getIdReservation() != null) {
-            throw new IllegalArgumentException(
-                    "Une nouvelle réservation ne doit pas avoir d'identifiant");
-        }
+        Reservation reservation = new Reservation();
+        reservation.setClient(client);
+        reservation.setVehicule(vehicule);
+        reservation.setDateDebut(dto.getDateDebut());
+        reservation.setDateFin(dto.getDateFin());
+        reservation.setStatut(StatutReservation.CONFIRMEE);
 
-        valider(entite);
-
-        if (entite.getClient() == null ||
-                entite.getClient().getIdClient() == null) {
-            throw new IllegalArgumentException("Le client est obligatoire");
-        }
-
-        if (entite.getVehicule() == null ||
-                entite.getVehicule().getIdVehicule() == null) {
-            throw new IllegalArgumentException("Le véhicule est obligatoire");
-        }
-
-        Client client = clientRepository.findById(
-                entite.getClient().getIdClient()
-        ).orElseThrow(() ->
-                new IllegalArgumentException("Client introuvable"));
-
-        Vehicule vehicule = vehiculeRepository.findById(
-                entite.getVehicule().getIdVehicule()
-        ).orElseThrow(() ->
-                new IllegalArgumentException("Véhicule introuvable"));
-
-        entite.setClient(client);
-        entite.setVehicule(vehicule);
-
-        if (entite.getContrat() != null &&
-                entite.getContrat().getIdContrat() != null) {
-
-            Contrat contrat = contratRepository.findById(
-                    entite.getContrat().getIdContrat()
-            ).orElseThrow(() ->
-                    new IllegalArgumentException("Contrat introuvable"));
-
-            entite.setContrat(contrat);
-        }
-
-        return reservationRepository.save(entite);
+        Reservation saved = reservationRepository.save(reservation);
+        reservationSubject.notifierConfirmation(saved);
+        return reservationMapper.toDto(saved);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Reservation findById(Long id) {
-        return reservationRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Reservation", id));
+    public ReservationResponseDTO findById(Long id) {
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Réservation introuvable, id=" + id));
+        return reservationMapper.toDto(reservation);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
-    }
-
-    @Override
-    public Reservation update(Long id, Reservation entite) {
-
-        Reservation existant = findById(id);
-
-        valider(entite);
-
-        if (entite.getClient() == null ||
-                entite.getClient().getIdClient() == null) {
-            throw new IllegalArgumentException("Le client est obligatoire");
-        }
-
-        if (entite.getVehicule() == null ||
-                entite.getVehicule().getIdVehicule() == null) {
-            throw new IllegalArgumentException("Le véhicule est obligatoire");
-        }
-
-        Client client = clientRepository.findById(
-                entite.getClient().getIdClient()
-        ).orElseThrow(() ->
-                new IllegalArgumentException("Client introuvable"));
-
-        Vehicule vehicule = vehiculeRepository.findById(
-                entite.getVehicule().getIdVehicule()
-        ).orElseThrow(() ->
-                new IllegalArgumentException("Véhicule introuvable"));
-
-        existant.setDateDebut(entite.getDateDebut());
-        existant.setDateFin(entite.getDateFin());
-        existant.setStatut(entite.getStatut());
-        existant.setClient(client);
-        existant.setVehicule(vehicule);
-
-        if (entite.getContrat() != null &&
-                entite.getContrat().getIdContrat() != null) {
-
-            Contrat contrat = contratRepository.findById(
-                    entite.getContrat().getIdContrat()
-            ).orElseThrow(() ->
-                    new IllegalArgumentException("Contrat introuvable"));
-
-            existant.setContrat(contrat);
-        }
-
-        return reservationRepository.save(existant);
+    public List<ReservationResponseDTO> findAll() {
+        return reservationRepository.findAll().stream()
+                .map(reservationMapper::toDto)
+                .toList();
     }
 
     @Override
     public void deleteById(Long id) {
         if (!reservationRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Reservation", id);
+            throw new ResourceNotFoundException("Réservation introuvable, id=" + id);
         }
-
         reservationRepository.deleteById(id);
     }
 
-    private void valider(Reservation entite) {
+    @Override
+    public Reservation creerReservation(Client client) {
+        Reservation reservation = new Reservation();
+        reservation.setClient(client);
+        reservation.setDateDebut(LocalDate.now());
+        reservation.setStatut(StatutReservation.CONFIRMEE);
 
-        if (entite.getDateDebut() == null ||
-                entite.getDateFin() == null) {
-            throw new IllegalArgumentException(
-                    "Les dates de début et de fin sont obligatoires");
-        }
+        reservationSubject.notifierConfirmation(reservation);
+        return reservation;
+    }
 
-        if (entite.getDateFin().isBefore(entite.getDateDebut())) {
-            throw new IllegalArgumentException(
-                    "La date de fin ne peut pas être antérieure à la date de début");
-        }
+    @Override
+    public Reservation annulerReservation(Reservation reservation) {
+        reservation.setStatut(StatutReservation.ANNULEE);
+        log.info("Réservation #{} annulée pour le client {}",
+                reservation.getIdReservation(),
+                reservation.getClient() != null ? reservation.getClient().getEmail() : "inconnu");
+        reservationSubject.notifierAnnulation(reservation);
+        return reservation;
     }
 }

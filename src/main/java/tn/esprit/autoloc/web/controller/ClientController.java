@@ -1,44 +1,50 @@
 package tn.esprit.autoloc.web.controller;
 
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
-@Tag(name= "Gestion Client")
+import tn.esprit.autoloc.web.dto.ClientDTO;
+
+@Tag(name = "Gestion Client")
 @RestController
 @RequestMapping("/api/clients")
 @RequiredArgsConstructor
 public class ClientController {
 
     private final IClientService service;
-    @Operation(description = "ajouter un objet client dans la BD")
-    @PostMapping("/api/add")
-    public ResponseEntity<Client> create(@RequestBody Client entite) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(entite));
+
+    @Operation(description = "Créer un client")
+    @PostMapping
+    public ResponseEntity<ClientDTO> creer(@Valid @RequestBody ClientDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.creer(dto));
     }
 
-    @GetMapping("getByID/{id}")
-    public Client findById(@PathVariable Long id) {
-        return service.findById(id);
-    }
-    @GetMapping("/getAll")
-
-    public List<Client> findAll() {
-        return service.findAll();
-    }
-    @PutMapping("/update/{id}")
-
-    public Client update(@PathVariable Long id, @RequestBody Client entite) {
-        return service.update(id, entite);
+    @Operation(description = "Obtenir un client par son identifiant")
+    @GetMapping("/{id}")
+    public ResponseEntity<ClientDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.findById(id));
     }
 
-    @DeleteMapping("/delete/{id}")
+    @Operation(description = "Lister tous les clients")
+    @GetMapping
+    public ResponseEntity<List<ClientDTO>> findAll() {
+        return ResponseEntity.ok(service.findAll());
+    }
+
+    @Operation(description = "Modifier un client")
+    @PutMapping("/{id}")
+    public ResponseEntity<ClientDTO> update(@PathVariable Long id, @Valid @RequestBody ClientDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @Operation(description = "Supprimer un client")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         service.deleteById(id);
         return ResponseEntity.noContent().build();

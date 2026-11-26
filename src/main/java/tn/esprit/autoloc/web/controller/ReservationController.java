@@ -1,16 +1,18 @@
 package tn.esprit.autoloc.web.controller;
 
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-
-import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.web.validator.ReservationRequestValidator;
 
 @Tag(name = "Gestion Reservation")
 @RestController
@@ -18,37 +20,44 @@ import tn.esprit.autoloc.service.IReservationService;
 @RequiredArgsConstructor
 public class ReservationController {
 
-    private final IReservationService service;
+    private final IReservationService reservationService;
+    private final ReservationRequestValidator reservationRequestValidator;
 
-    @Operation(description = "Ajouter une reservation dans la BD")
-    @PostMapping("/api/add")
-    public ResponseEntity<Reservation> create(@RequestBody Reservation entite) {
+    @Operation(description = "Créer une réservation avec validation")
+    @PostMapping
+    public ResponseEntity<?> creer(
+            @Valid @RequestBody ReservationRequestDTO dto,
+            BindingResult result) {
+
+        reservationRequestValidator.validate(dto, result);
+
+        if (result.hasErrors()) {
+            return ResponseEntity.badRequest().body(
+                    result.getFieldErrors().stream()
+                            .map(error -> error.getField() + " : " + error.getDefaultMessage())
+                            .toList()
+            );
+        }
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.create(entite));
+                .body(reservationService.creer(dto));
     }
 
-    @Operation(description = "Récupérer une reservation par son ID")
-    @GetMapping("/getByID/{id}")
-    public Reservation findById(@PathVariable Long id) {
-        return service.findById(id);
+    @Operation(description = "Récupérer une réservation par ID")
+    @GetMapping("/{id}")
+    public ResponseEntity<ReservationResponseDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(reservationService.findById(id));
     }
 
-    @Operation(description = "Récupérer la liste de toutes les reservations")
-    @GetMapping("/getAll")
-    public List<Reservation> findAll() {
-        return service.findAll();
+    @Operation(description = "Lister toutes les réservations")
+    @GetMapping
+    public ResponseEntity<List<ReservationResponseDTO>> findAll() {
+        return ResponseEntity.ok(reservationService.findAll());
     }
 
-    @Operation(description = "Modifier une reservation existante")
-    @PutMapping("/update/{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation entite) {
-        return service.update(id, entite);
-    }
-
-    @Operation(description = "Supprimer une reservation par son ID")
-    @DeleteMapping("/delete/{id}")
+    @Operation(description = "Supprimer une réservation par ID")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
-        service.deleteById(id);
+        reservationService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

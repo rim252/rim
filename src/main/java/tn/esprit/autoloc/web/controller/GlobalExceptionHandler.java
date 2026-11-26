@@ -19,4 +19,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", ex.getMessage()));
     }
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidation(org.springframework.web.bind.MethodArgumentNotValidException ex) {
+        Map<String, String> erreurs = new java.util.HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(err ->
+                erreurs.put(err.getField(), err.getDefaultMessage()));
+        return ResponseEntity.badRequest().body(erreurs);
+    }
 }

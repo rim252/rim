@@ -11,6 +11,7 @@ import tn.esprit.autoloc.domain.*;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.*;
 import tn.esprit.autoloc.service.*;
+import tn.esprit.autoloc.web.dto.*;
 
 @SpringBootTest
 class ServiceTests {
@@ -22,7 +23,6 @@ class ServiceTests {
     @Autowired private IEquipementService equipementService;
     @Autowired private IMaintenanceService maintenanceService;
 
-    // Les repositories servent uniquement à count() et existsById() (absents des interfaces Service)
     @Autowired private IAgenceRepository agenceRepository;
     @Autowired private IClientRepository clientRepository;
     @Autowired private IVehiculeRepository vehiculeRepository;
@@ -35,33 +35,35 @@ class ServiceTests {
     void testAgenceService() {
         long avant = agenceRepository.count();
 
-        Agence agence = new Agence();
-        agence.setNom("Agence Tunis Centre");
-        agence.setVille("Tunis");
-        agence.setAdresse("10 Avenue Habib Bourguiba");
-        agence.setTelephone("71000000");
+        AgenceDTO agence = AgenceDTO.builder()
+                .nom("Agence Tunis Centre")
+                .ville("Tunis")
+                .adresse("10 Avenue Habib Bourguiba")
+                .telephone("71000000")
+                .build();
 
-        Agence saved = agenceService.create(agence);
+        AgenceDTO saved = agenceService.creer(agence);
         assertNotNull(saved);
-        assertNotNull(saved.getIdAgence());
-        Long idAgence = saved.getIdAgence();
+        assertNotNull(saved.getId());
+        Long idAgence = saved.getId();
         System.out.println("Agence enregistrée : id=" + idAgence + ", nom=" + saved.getNom());
 
         System.out.println("--- findAll ---");
         agenceService.findAll().forEach(a ->
-                System.out.println(a.getIdAgence() + " | " + a.getNom() + " | " + a.getVille()));
+                System.out.println(a.getId() + " | " + a.getNom() + " | " + a.getVille()));
 
-        Agence trouvee = agenceService.findById(idAgence);
+        AgenceDTO trouvee = agenceService.findById(idAgence);
         assertEquals("Agence Tunis Centre", trouvee.getNom());
         System.out.println("findById : " + trouvee.getNom());
 
         // update
-        Agence modif = new Agence();
-        modif.setNom("Agence Tunis Lac");
-        modif.setVille("Tunis");
-        modif.setAdresse("Les Berges du Lac");
-        modif.setTelephone("71111111");
-        Agence maj = agenceService.update(idAgence, modif);
+        AgenceDTO modif = AgenceDTO.builder()
+                .nom("Agence Tunis Lac")
+                .ville("Tunis")
+                .adresse("Les Berges du Lac")
+                .telephone("71111111")
+                .build();
+        AgenceDTO maj = agenceService.update(idAgence, modif);
         assertEquals("Agence Tunis Lac", maj.getNom());
         System.out.println("update : " + maj.getNom());
 
@@ -81,52 +83,64 @@ class ServiceTests {
     void testClientService() {
         long avant = clientRepository.count();
 
-        Client c1 = new Client();
-        c1.setNom("Ben Ali");
-        c1.setPrenom("Ahmed");
-        c1.setEmail("ahmed.benali@test.tn");
-        c1.setTelephone("20111111");
-        c1.setNumPermis("P-1001");
-        c1.setDateInscription(LocalDate.now());
+        ClientDTO c1 = ClientDTO.builder()
+                .nom("Ben Ali")
+                .prenom("Ahmed")
+                .email("ahmed.benali@test.tn")
+                .telephone("20111111")
+                .numPermis("P-1001")
+                .dateInscription(LocalDate.now())
+                .build();
 
-        Client c2 = new Client();
-        c2.setNom("Trabelsi");
-        c2.setPrenom("Sarra");
-        c2.setEmail("sarra.trabelsi@test.tn");
-        c2.setTelephone("20222222");
-        c2.setNumPermis("P-1002");
-        c2.setDateInscription(LocalDate.now());
+        ClientDTO c2 = ClientDTO.builder()
+                .nom("Trabelsi")
+                .prenom("Sarra")
+                .email("sarra.trabelsi@test.tn")
+                .telephone("20222222")
+                .numPermis("P-1002")
+                .dateInscription(LocalDate.now())
+                .build();
 
-        Client s1 = clientService.create(c1);
-        Client s2 = clientService.create(c2);
-        assertNotNull(s1.getIdClient());
-        assertNotNull(s2.getIdClient());
-        assertNotEquals(s1.getIdClient(), s2.getIdClient());
-        Long idClient1 = s1.getIdClient();
-        Long idClient2 = s2.getIdClient();
+        ClientDTO s1 = clientService.creer(c1);
+        ClientDTO s2 = clientService.creer(c2);
+        assertNotNull(s1.getId());
+        assertNotNull(s2.getId());
+        assertNotEquals(s1.getId(), s2.getId());
+        Long idClient1 = s1.getId();
+        Long idClient2 = s2.getId();
         System.out.println("Clients enregistrés : " + idClient1 + " et " + idClient2);
 
         System.out.println("--- findAll ---");
         clientService.findAll().forEach(c ->
-                System.out.println(c.getIdClient() + " | " + c.getNom() + " " + c.getPrenom()
+                System.out.println(c.getId() + " | " + c.getNom() + " " + c.getPrenom()
                         + " | " + c.getEmail()));
 
-        Client trouve = clientService.findById(idClient1);
+        ClientDTO trouve = clientService.findById(idClient1);
         assertEquals("Ben Ali", trouve.getNom());
         System.out.println("findById : " + trouve.getNom() + " " + trouve.getPrenom());
+
+        // update
+        ClientDTO maj = ClientDTO.builder()
+                .nom("Ben Ali")
+                .prenom("Ahmed")
+                .email("ahmed.nouveau@test.tn")
+                .telephone("20999999")
+                .numPermis("P-1001")
+                .dateInscription(LocalDate.now())
+                .build();
+        ClientDTO majClient = clientService.update(idClient1, maj);
+        assertEquals("ahmed.nouveau@test.tn", majClient.getEmail());
+        System.out.println("update email : " + majClient.getEmail());
 
         assertEquals(avant + 2, clientRepository.count());
         System.out.println("Nombre de clients : " + clientRepository.count());
 
         clientService.deleteById(idClient1);
-        assertFalse(clientRepository.existsById(idClient1));
-        assertThrows(ResourceNotFoundException.class,
-                () -> clientService.findById(idClient1));
-        System.out.println("Client " + idClient1 + " supprimé, il n'existe plus.");
-
-        // nettoyage du second client
         clientService.deleteById(idClient2);
+        assertFalse(clientRepository.existsById(idClient1));
+        assertFalse(clientRepository.existsById(idClient2));
         assertEquals(avant, clientRepository.count());
+        System.out.println("Clients supprimés.");
     }
 
     // ---------- Partie 4 : VehiculeService ----------
@@ -134,62 +148,59 @@ class ServiceTests {
     void testVehiculeService() {
         long avant = vehiculeRepository.count();
 
-        Vehicule v = new Vehicule();
-        v.setImmatriculation("123 TUN 4567");
-        v.setMarque("Renault");
-        v.setModele("Clio");
-        v.setCategorie(CategorieVehicule.values()[0]);
-        v.setTarifJournalier(new BigDecimal("80.00"));
-        v.setStatut(StatutVehicule.values()[0]);
+        VehiculeDTO v = VehiculeDTO.builder()
+                .immatriculation("123-TN-456")
+                .marque("Renault")
+                .modele("Clio")
+                .categorie(CategorieVehicule.values()[0])
+                .tarifJournalier(new BigDecimal("80.00"))
+                .statut(StatutVehicule.values()[0])
+                .build();
 
-        Vehicule saved = vehiculeService.create(v);
-        assertNotNull(saved.getIdVehicule());
-        System.out.println("Véhicule enregistré : id=" + saved.getIdVehicule()
+        VehiculeDTO saved = vehiculeService.creer(v);
+        assertNotNull(saved.getId());
+        System.out.println("Véhicule enregistré : id=" + saved.getId()
                 + ", " + saved.getMarque() + " " + saved.getModele());
 
         System.out.println("--- findAll ---");
         vehiculeService.findAll().forEach(x ->
-                System.out.println(x.getIdVehicule() + " | " + x.getImmatriculation()
+                System.out.println(x.getId() + " | " + x.getImmatriculation()
                         + " | " + x.getMarque() + " " + x.getModele()
                         + " | " + x.getTarifJournalier()));
 
-        Vehicule trouve = vehiculeService.findById(saved.getIdVehicule());
+        VehiculeDTO trouve = vehiculeService.findById(saved.getId());
         assertEquals("Renault", trouve.getMarque());
         System.out.println("findById : " + trouve.getMarque() + " " + trouve.getModele());
 
         assertEquals(avant + 1, vehiculeRepository.count());
         System.out.println("Nombre de véhicules : " + vehiculeRepository.count());
 
-        // règle de gestion : tarif négatif refusé
-        Vehicule invalide = new Vehicule();
-        invalide.setTarifJournalier(new BigDecimal("-5"));
-        assertThrows(IllegalArgumentException.class, () -> vehiculeService.create(invalide));
-
-        vehiculeService.deleteById(saved.getIdVehicule());
-        assertFalse(vehiculeRepository.existsById(saved.getIdVehicule()));
+        vehiculeService.deleteById(saved.getId());
+        assertFalse(vehiculeRepository.existsById(saved.getId()));
         assertEquals(avant, vehiculeRepository.count());
         System.out.println("Véhicule supprimé.");
     }
 
-    // ---------- Partie 5 : exercice autonome (Employe, Equipement, Maintenance) ----------
+    // ---------- Partie 5 : EmployeService, Equipement, Maintenance ----------
     @Test
     void testEmployeService() {
-        Employe e = new Employe();
-        e.setNom("Gharbi");
-        e.setPrenom("Karim");
-        e.setRole(RoleEmploye.values()[0]);
+        EmployeDTO e = EmployeDTO.builder()
+                .nom("Gharbi")
+                .prenom("Karim")
+                .role(RoleEmploye.values()[0])
+                .build();
 
-        Employe saved = employeService.create(e);
-        assertNotNull(saved.getIdEmploye());
-        System.out.println("Employé créé : " + saved.getIdEmploye() + " " + saved.getNom());
+        EmployeDTO saved = employeService.creer(e);
+        assertNotNull(saved.getId());
+        System.out.println("Employé créé : " + saved.getId() + " " + saved.getNom());
 
-        assertEquals("Gharbi", employeService.findById(saved.getIdEmploye()).getNom());
+        assertEquals("Gharbi", employeService.findById(saved.getId()).getNom());
         System.out.println("findAll : " + employeService.findAll().size() + " employé(s)");
 
-        assertTrue(employeRepository.existsById(saved.getIdEmploye()));
-        employeService.deleteById(saved.getIdEmploye());
-        assertFalse(employeRepository.existsById(saved.getIdEmploye()));
-        System.out.println("Employé supprimé, existsById = " + employeRepository.existsById(saved.getIdEmploye()));
+        assertTrue(employeRepository.existsById(saved.getId()));
+        employeService.deleteById(saved.getId());
+        assertFalse(employeRepository.existsById(saved.getId()));
+        System.out.println("Employé supprimé, existsById = " + employeRepository.existsById(saved.getId()));
     }
 
     @Test

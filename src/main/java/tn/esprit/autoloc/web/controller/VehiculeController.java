@@ -1,16 +1,15 @@
 package tn.esprit.autoloc.web.controller;
 
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
 
 @Tag(name = "Gestion Vehicule")
 @RestController
@@ -20,35 +19,48 @@ public class VehiculeController {
 
     private final IVehiculeService service;
 
-    @Operation(description = "Ajouter un vehicule dans la BD")
-    @PostMapping("/api/add")
-    public ResponseEntity<Vehicule> create(@RequestBody Vehicule entite) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.create(entite));
+    @Operation(description = "Ajouter un véhicule")
+    @PostMapping
+    public ResponseEntity<VehiculeDTO> creer(@Valid @RequestBody VehiculeDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.creer(dto));
     }
 
-    @Operation(description = "Récupérer un vehicule par son ID")
-    @GetMapping("/getByID/{id}")
-    public Vehicule findById(@PathVariable Long id) {
-        return service.findById(id);
+    @Operation(description = "Récupérer un véhicule par son ID")
+    @GetMapping("/{id}")
+    public ResponseEntity<VehiculeDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.findById(id));
     }
 
-    @Operation(description = "Récupérer la liste de tous les vehicules")
-    @GetMapping("/getAll")
-    public List<Vehicule> findAll() {
-        return service.findAll();
+    @Operation(description = "Récupérer la liste de tous les véhicules")
+    @GetMapping
+    public ResponseEntity<List<VehiculeDTO>> findAll() {
+        return ResponseEntity.ok(service.findAll());
     }
 
-    @Operation(description = "Modifier un vehicule existant")
-    @PutMapping("/update/{id}")
-    public Vehicule update(@PathVariable Long id, @RequestBody Vehicule entite) {
-        return service.update(id, entite);
+    @Operation(description = "Modifier un véhicule existant")
+    @PutMapping("/{id}")
+    public ResponseEntity<VehiculeDTO> update(@PathVariable Long id, @Valid @RequestBody VehiculeDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
     }
 
-    @Operation(description = "Supprimer un vehicule par son ID")
-    @DeleteMapping("/delete/{id}")
+    @Operation(description = "Supprimer un véhicule par son ID")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         service.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(description = "Affecter un véhicule à une agence")
+    @PutMapping("/{vehiculeId}/affecter/{agenceId}")
+    public ResponseEntity<Void> affecterVehiculeAAgence(@PathVariable Long vehiculeId, @PathVariable Long agenceId) {
+        service.affecterVehiculeAAgence(vehiculeId, agenceId);
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(description = "Désaffecter un véhicule de son agence")
+    @PutMapping("/{vehiculeId}/desaffecter")
+    public ResponseEntity<Void> desaffecterVehiculeDeAgence(@PathVariable Long vehiculeId) {
+        service.desaffecterVehiculeDeAgence(vehiculeId);
+        return ResponseEntity.ok().build();
     }
 }
