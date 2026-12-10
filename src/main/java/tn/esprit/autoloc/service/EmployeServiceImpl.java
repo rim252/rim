@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEmployeRepository;
@@ -94,5 +95,29 @@ public class EmployeServiceImpl implements IEmployeService {
                 .orElseThrow(() -> new ResourceNotFoundException(EMPLOYE_INTROUVABLE + employeId));
         employe.setAgence(null);
         employeRepository.save(employe);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDTO> findByAgenceNom(String nomAgence) {
+        return mapList(employeRepository.findByAgenceNom(nomAgence));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDTO> findByAgenceIdAndRole(Long agenceId, RoleEmploye role) {
+        return mapList(employeRepository.findByAgence_IdAgenceAndRole(agenceId, role));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeDTO> findByNomContaining(String nom) {
+        return mapList(employeRepository.findByNomContaining(nom));
+    }
+
+    private List<EmployeDTO> mapList(List<Employe> employes) {
+        return employes.stream()
+                .map(employeMapper::toDto)
+                .toList();
     }
 }

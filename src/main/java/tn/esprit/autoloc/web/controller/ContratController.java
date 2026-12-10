@@ -3,12 +3,15 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ChiffreAffaireAgenceDTO;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 
 @Tag(name = "Gestion Contrat")
@@ -48,5 +51,19 @@ public class ContratController {
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         service.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(description = "Calculer le chiffre d'affaires par agence à partir des contrats valides (JPQL)")
+    @GetMapping("/chiffre-affaires-agences")
+    public ResponseEntity<List<ChiffreAffaireAgenceDTO>> chiffreAffaireParAgence() {
+        return ResponseEntity.ok(service.chiffreAffaireParAgence());
+    }
+
+    @Operation(description = "Lister les contrats valides arrivant à échéance dans un intervalle (JPQL)")
+    @GetMapping("/echeance-proche")
+    public ResponseEntity<List<ContratDTO>> trouverContratsAEcheanceProche(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateLimite) {
+        return ResponseEntity.ok(service.trouverContratsAEcheanceProche(aujourdhui, dateLimite));
     }
 }

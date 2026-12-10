@@ -61,4 +61,34 @@ public class ClientServiceImpl implements IClientService {
         }
         clientRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDTO findByEmail(String email) {
+        Client client = clientRepository.findFirstByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable, email=" + email));
+        return clientMapper.toDto(client);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClientDTO findByNumPermis(String numPermis) {
+        Client client = clientRepository.findFirstByNumPermis(numPermis)
+                .orElseThrow(() -> new ResourceNotFoundException("Client introuvable, numPermis=" + numPermis));
+        return clientMapper.toDto(client);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDTO> findByNomContaining(String nom) {
+        return clientRepository.findByNomContaining(nom).stream()
+                .map(clientMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return clientRepository.existsByEmail(email);
+    }
 }

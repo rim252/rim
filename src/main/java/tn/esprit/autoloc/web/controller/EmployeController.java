@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.service.IEmployeService;
 import tn.esprit.autoloc.web.dto.EmployeDTO;
 
@@ -62,5 +63,25 @@ public class EmployeController {
     public ResponseEntity<Void> desaffecterEmployeDeAgence(@PathVariable Long employeId) {
         service.desaffecterEmployeDeAgence(employeId);
         return ResponseEntity.ok().build();
+    }
+
+    @Operation(description = "Rechercher les employés par nom d'agence")
+    @GetMapping("/agence")
+    public ResponseEntity<List<EmployeDTO>> findByAgenceNom(@RequestParam String nomAgence) {
+        return ResponseEntity.ok(service.findByAgenceNom(nomAgence));
+    }
+
+    @Operation(description = "Rechercher les employés d'une agence par rôle")
+    @GetMapping("/agence/{agenceId}/role")
+    public ResponseEntity<List<EmployeDTO>> findByAgenceIdAndRole(
+            @PathVariable Long agenceId,
+            @RequestParam RoleEmploye role) {
+        return ResponseEntity.ok(service.findByAgenceIdAndRole(agenceId, role));
+    }
+
+    @Operation(description = "Rechercher les employés dont le nom contient un mot-clé")
+    @GetMapping("/recherche")
+    public ResponseEntity<List<EmployeDTO>> findByNomContaining(@RequestParam String nom) {
+        return ResponseEntity.ok(service.findByNomContaining(nom));
     }
 }

@@ -14,4 +14,8 @@ public interface IAgenceService {
     AgenceDTO update(Long id, AgenceDTO dto);
 
     void deleteById(Long id);
+
+    AgenceDTO findByVille(String ville);
+
+    AgenceDTO findByNomContaining(String nom);
 }

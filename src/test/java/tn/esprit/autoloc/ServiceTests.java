@@ -205,46 +205,49 @@ class ServiceTests {
 
     @Test
     void testEquipementService() {
-        Equipement eq = new Equipement();
-        eq.setLibelle("GPS");
+        EquipementDTO eq = EquipementDTO.builder()
+                .libelle("GPS")
+                .build();
 
-        Equipement saved = equipementService.create(eq);
-        assertNotNull(saved.getIdEquipement());
-        System.out.println("Équipement créé : " + saved.getIdEquipement() + " " + saved.getLibelle());
+        EquipementDTO saved = equipementService.creer(eq);
+        assertNotNull(saved.getId());
+        System.out.println("Équipement créé : " + saved.getId() + " " + saved.getLibelle());
 
-        assertEquals("GPS", equipementService.findById(saved.getIdEquipement()).getLibelle());
+        assertEquals("GPS", equipementService.findById(saved.getId()).getLibelle());
         System.out.println("findAll : " + equipementService.findAll().size() + " équipement(s)");
 
-        assertTrue(equipementRepository.existsById(saved.getIdEquipement()));
-        equipementService.deleteById(saved.getIdEquipement());
-        assertFalse(equipementRepository.existsById(saved.getIdEquipement()));
-        System.out.println("Équipement supprimé, existsById = " + equipementRepository.existsById(saved.getIdEquipement()));
+        assertTrue(equipementRepository.existsById(saved.getId()));
+        equipementService.deleteById(saved.getId());
+        assertFalse(equipementRepository.existsById(saved.getId()));
+        System.out.println("Équipement supprimé, existsById = " + equipementRepository.existsById(saved.getId()));
     }
 
     @Test
     void testMaintenanceService() {
-        Maintenance m = new Maintenance();
-        m.setDateDebut(LocalDate.now());
-        m.setDateFin(LocalDate.now().plusDays(2));
-        m.setDescription("Vidange et contrôle des freins");
+        MaintenanceDTO m = MaintenanceDTO.builder()
+                .dateDebut(LocalDate.now())
+                .dateFin(LocalDate.now().plusDays(2))
+                .description("Vidange et contrôle des freins")
+                .build();
 
-        Maintenance saved = maintenanceService.create(m);
-        assertNotNull(saved.getIdMaintenance());
-        System.out.println("Maintenance créée : " + saved.getIdMaintenance() + " " + saved.getDescription());
+        MaintenanceDTO saved = maintenanceService.creer(m);
+        assertNotNull(saved.getId());
+        System.out.println("Maintenance créée : " + saved.getId() + " " + saved.getDescription());
 
         assertEquals("Vidange et contrôle des freins",
-                maintenanceService.findById(saved.getIdMaintenance()).getDescription());
+                maintenanceService.findById(saved.getId()).getDescription());
         System.out.println("findAll : " + maintenanceService.findAll().size() + " maintenance(s)");
 
         // règle de gestion : dateFin avant dateDebut refusée
-        Maintenance invalide = new Maintenance();
-        invalide.setDateDebut(LocalDate.now());
-        invalide.setDateFin(LocalDate.now().minusDays(1));
-        assertThrows(IllegalArgumentException.class, () -> maintenanceService.create(invalide));
+        MaintenanceDTO invalide = MaintenanceDTO.builder()
+                .dateDebut(LocalDate.now())
+                .dateFin(LocalDate.now().minusDays(1))
+                .build();
+        assertThrows(IllegalArgumentException.class, () -> maintenanceService.creer(invalide));
 
-        assertTrue(maintenanceRepository.existsById(saved.getIdMaintenance()));
-        maintenanceService.deleteById(saved.getIdMaintenance());
-        assertFalse(maintenanceRepository.existsById(saved.getIdMaintenance()));
-        System.out.println("Maintenance supprimée, existsById = " + maintenanceRepository.existsById(saved.getIdMaintenance()));
+        assertTrue(maintenanceRepository.existsById(saved.getId()));
+        maintenanceService.deleteById(saved.getId());
+        assertFalse(maintenanceRepository.existsById(saved.getId()));
+        System.out.println("Maintenance supprimée, existsById = " + maintenanceRepository.existsById(saved.getId()));
     }
 }

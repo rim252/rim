@@ -59,4 +59,20 @@ public class AgenceServiceImpl implements IAgenceService {
         }
         agenceRepository.deleteById(id);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AgenceDTO findByVille(String ville) {
+        Agence agence = agenceRepository.findFirstByVille(ville)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, ville=" + ville));
+        return agenceMapper.toDto(agence);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AgenceDTO findByNomContaining(String nom) {
+        Agence agence = agenceRepository.findFirstByNomContaining(nom)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable, nom=" + nom));
+        return agenceMapper.toDto(agence);
+    }
 }

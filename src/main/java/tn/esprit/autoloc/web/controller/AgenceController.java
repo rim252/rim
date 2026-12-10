@@ -49,4 +49,16 @@ public class AgenceController {
         service.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(description = "Rechercher une agence par ville")
+    @GetMapping("/ville")
+    public ResponseEntity<AgenceDTO> findByVille(@RequestParam String ville) {
+        return ResponseEntity.ok(service.findByVille(ville));
+    }
+
+    @Operation(description = "Rechercher une agence dont le nom contient un mot-clé")
+    @GetMapping("/recherche")
+    public ResponseEntity<AgenceDTO> findByNomContaining(@RequestParam String nom) {
+        return ResponseEntity.ok(service.findByNomContaining(nom));
+    }
 }

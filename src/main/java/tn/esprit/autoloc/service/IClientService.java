@@ -14,4 +14,12 @@ public interface IClientService {
     ClientDTO update(Long id, ClientDTO dto);
 
     void deleteById(Long id);
+
+    ClientDTO findByEmail(String email);
+
+    ClientDTO findByNumPermis(String numPermis);
+
+    List<ClientDTO> findByNomContaining(String nom);
+
+    boolean existsByEmail(String email);
 }

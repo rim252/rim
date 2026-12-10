@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,22 @@ public class PaiementServiceImpl implements IPaiementService {
     @Transactional(readOnly = true)
     public List<PaiementDTO> findAll() {
         return paiementRepository.findAll().stream()
+                .map(paiementMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> findByContratId(Long contratId) {
+        return paiementRepository.findByContrat_IdContrat(contratId).stream()
+                .map(paiementMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> findByDatePaiementBetween(LocalDate debut, LocalDate fin) {
+        return paiementRepository.findByDatePaiementBetween(debut, fin).stream()
                 .map(paiementMapper::toDto)
                 .toList();
     }

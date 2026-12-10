@@ -49,4 +49,28 @@ public class ClientController {
         service.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(description = "Rechercher un client par email")
+    @GetMapping("/email")
+    public ResponseEntity<ClientDTO> findByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(service.findByEmail(email));
+    }
+
+    @Operation(description = "Rechercher un client par numéro de permis")
+    @GetMapping("/permis")
+    public ResponseEntity<ClientDTO> findByNumPermis(@RequestParam String numPermis) {
+        return ResponseEntity.ok(service.findByNumPermis(numPermis));
+    }
+
+    @Operation(description = "Rechercher des clients dont le nom contient un mot-clé")
+    @GetMapping("/recherche")
+    public ResponseEntity<List<ClientDTO>> findByNomContaining(@RequestParam String nom) {
+        return ResponseEntity.ok(service.findByNomContaining(nom));
+    }
+
+    @Operation(description = "Vérifier l'existence d'un client par email")
+    @GetMapping("/exists")
+    public ResponseEntity<Boolean> existsByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(service.existsByEmail(email));
+    }
 }
